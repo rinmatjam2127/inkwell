@@ -5,7 +5,7 @@ services:
     runtime: image
     plan: free
     image:
-      url: ghcr.io/<your-github-username>/inkwell-server:<sha-of-a-green-main-commit>
+      url: ghcr.io/rinmatjam2127/inkwell-server:e19933f038c34f59009b2e857a3d4ed076bab05a
       creds:
         fromRegistryCreds:
           name: ghcr-read-packages
