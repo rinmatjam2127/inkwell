@@ -3,7 +3,7 @@ import { jest } from "@jest/globals";
 // Mock Repositories and EventBus
 const mockPostRepository = {
   createWithTags: jest.fn(),
-  findPublished: jest.fn(),
+  findPublishedWithAuthor: jest.fn(),
   searchPublished: jest.fn(),
 };
 
@@ -50,6 +50,30 @@ describe("PostService.publish", () => {
     await expect(
       PostService.publish({ authorId: "u1", title: "", body: "World" })
     ).rejects.toThrow();
+  });
+});
+
+describe("PostService.listPublished", () => {
+  test("returns published posts including the author's public profile", async () => {
+    mockPostRepository.findPublishedWithAuthor.mockResolvedValue({
+      posts: [
+        {
+          id: "p1",
+          title: "Hello",
+          publishedAt: new Date("2026-01-01"),
+          author: { id: "u1", displayName: "Alice" },
+        },
+      ],
+      hasMore: false,
+    });
+
+    const result = await PostService.listPublished({ page: 1, pageSize: 10 });
+
+    expect(mockPostRepository.findPublishedWithAuthor).toHaveBeenCalledWith({
+      page: 1,
+      pageSize: 10,
+    });
+    expect(result.posts[0].author.displayName).toBe("Alice");
   });
 });
 
