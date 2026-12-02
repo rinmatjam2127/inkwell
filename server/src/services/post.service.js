@@ -24,7 +24,7 @@ export const PostService = {
     },
     
     async listPublished({ page = 1, pageSize = 10 }) {
-        const { posts, hasMore } = await PostRepository.findPublished({ page, pageSize });
+        const { posts, hasMore } = await PostRepository.findPublishedWithAuthor({ page, pageSize });
         return { posts, page, hasMore };
     },
 

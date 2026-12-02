@@ -1,6 +1,6 @@
 import { useState } from "react"; 
 import { useNavigate } from "react-router-dom"; 
-import { getToken, getUser } from "../lib/auth";
+import { getToken, clearToken, clearUser } from "../lib/auth";
 
 // 1. Define the component states
 const STATES = { IDLE: "idle", EDITING: "editing", PUBLISHING: "publishing" }; 
@@ -17,8 +17,6 @@ export function PostEditor() {
     setStatus(STATES.PUBLISHING);
     setErrorMessage(null);
   
-    const user = getUser(); // 👈 NEW LINE — reads the logged-in user
-  
     try {
       const response = await fetch("/api/posts", {
         method: "POST",
@@ -26,9 +24,16 @@ export function PostEditor() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${getToken()}`,
         },
-        body: JSON.stringify({ authorId: user.id, title, body }), // 👈 CHANGED — added authorId
+        body: JSON.stringify({ title, body }),
       });
-  
+
+      if (response.status === 401) {
+        clearToken();
+        clearUser();
+        navigate("/login");
+        return;
+      }
+
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         console.error("Publish rejected:", response.status, errorData);
